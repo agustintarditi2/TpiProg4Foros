@@ -23,6 +23,7 @@ const UserEdit = () => {
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const originalProfile = useRef(null);
+  const currentPasswordRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -30,11 +31,13 @@ const UserEdit = () => {
     name: "",
     email: "",
     password: "",
+    currentPassword: "",
   });
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
+    currentPassword: "",
   });
 
   useEffect(() => {
@@ -49,6 +52,7 @@ const UserEdit = () => {
           name: profile.name,
           email: profile.email,
           password: "",
+          currentPassword: "",
         });
       } catch (loadError) {
         setError(loadError.message);
@@ -61,11 +65,7 @@ const UserEdit = () => {
   }, [token]);
 
   const validateForm = () => {
-    const errors = {
-      name: "",
-      email: "",
-      password: "",
-    };
+    const errors = { name: "", email: "", password: "", currentPassword: "" };
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!formData.name.trim()) errors.name = "El nombre es obligatorio.";
@@ -74,14 +74,19 @@ const UserEdit = () => {
     } else if (!emailRegex.test(formData.email)) {
       errors.email = "Ingresá un correo electrónico válido.";
     }
-    if (formData.password && formData.password.length < 6) {
-      errors.password = "La contraseña debe tener al menos 6 caracteres.";
+
+    if (formData.password) {
+      if (!formData.currentPassword) {
+        errors.currentPassword = "Ingresá tu contraseña actual para cambiarla.";
+      }
+      errors.password = validatePassword(formData.password);
     }
 
     setFieldErrors(errors);
 
     if (errors.name) nameRef.current?.focus();
     else if (errors.email) emailRef.current?.focus();
+    else if (errors.currentPassword) currentPasswordRef.current?.focus();
     else if (errors.password) passwordRef.current?.focus();
 
     return !Object.values(errors).some(Boolean);
@@ -110,6 +115,7 @@ const UserEdit = () => {
         name: formData.name !== original?.name ? formData.name : undefined,
         email: formData.email !== original?.email ? formData.email : undefined,
         password: formData.password || undefined,
+        currentPassword: formData.password ? formData.currentPassword : undefined,
       };
       await updateUser(changes, token);
       login(await getCurrentUser(token), token);
@@ -161,6 +167,23 @@ const UserEdit = () => {
                   />
                   <Form.Control.Feedback type="invalid" className="user-edit-error">
                     {fieldErrors.email}
+                  </Form.Control.Feedback>
+                </FormGroup>
+
+                <FormGroup className="mb-3">
+                  <Form.Label>Contraseña actual</Form.Label>
+                  <Form.Control
+                    ref={currentPasswordRef}
+                    type="password"
+                    name="currentPassword"
+                    value={formData.currentPassword}
+                    onChange={handleChange}
+                    placeholder="Solo si vas a cambiar la contraseña"
+                    autoComplete="current-password"
+                    isInvalid={!!fieldErrors.currentPassword}
+                  />
+                  <Form.Control.Feedback type="invalid" className="user-edit-error">
+                    {fieldErrors.currentPassword}
                   </Form.Control.Feedback>
                 </FormGroup>
 

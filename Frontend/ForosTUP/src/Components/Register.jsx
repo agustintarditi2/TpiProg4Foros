@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ValidationMessage from "./ValidationMessage.jsx";
 import { useFieldValidation } from "../hooks/useFieldValidation.js";
-import { submissionError, validateBirthDate, validateEmail } from "../Services/UtilityServices/formValidation.js";
+import { submissionError, validateBirthDate, validateEmail, validatePassword } from "../Services/UtilityServices/formValidation.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authenticate, createUser, getCurrentUser } from "../Services/userService.js";
 import { showSuccessToast } from "../Services/UtilityServices/successToast.jsx";
@@ -27,7 +27,7 @@ export default function Register() {
     name: form.name.trim() ? "" : "Ingresá tu nombre.",
     email: validateEmail(form.email),
     dateOfBirth: validateBirthDate(form.dateOfBirth),
-    password: form.password.trim() ? "" : "Ingresá tu contraseña.",
+    password: validatePassword(form.password),
     confirmPassword: !form.confirmPassword ? "Confirmá tu contraseña." :
       form.password !== form.confirmPassword ? "Las contraseñas no coinciden." : "",
   }, "register");

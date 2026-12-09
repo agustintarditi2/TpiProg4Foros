@@ -33,6 +33,7 @@ public sealed class UserServices
         if (await _users.EmailExists(EmailAddress.Create(userDTO.Email)))
             throw new DomainException("Email is already registered.");
 
+        PasswordPolicy.Validate(userDTO.PlainPassword);
         var hash = _hasher.Hash(userDTO.PlainPassword);
 
         var user = new User(
@@ -111,7 +112,7 @@ public sealed class UserServices
             changedUser = await ChangeName(name, changedUser);
 
         if (user.PlainPassword is string plainPassword)
-            changedUser = await ChangePassword(plainPassword, changedUser);
+            changedUser = await ChangePassword(plainPassword, user.CurrentPassword, changedUser);
 
         await _users.Update(changedUser, ct);
     }
@@ -136,11 +137,20 @@ public sealed class UserServices
     }
 
 
-    private async Task<User> ChangePassword(string plainPassword, User user)
+    private Task<User> ChangePassword(string newPassword, string? currentPassword, User user)
     {
-        string hashedPassword = _hasher.Hash(plainPassword);
-        user.ChangePassword(hashedPassword);
-        return user;
+        if (string.IsNullOrWhiteSpace(currentPassword))
+            throw new DomainException("Current password is required to change the password.");
+
+        if (!_hasher.Verify(currentPassword, user.Password.ToString()))
+            throw new DomainException("Current password is incorrect.");
+
+        if (_hasher.Verify(newPassword, user.Password.ToString()))
+            throw new DomainException("The new password must be different from the current one.");
+
+        PasswordPolicy.Validate(newPassword);
+        user.ChangePassword(_hasher.Hash(newPassword));
+        return Task.FromResult(user);
     }
 
     public async Task ChangeUserRole(Guid targetUserId, int role, Guid authenticatedUserId, CancellationToken ct)

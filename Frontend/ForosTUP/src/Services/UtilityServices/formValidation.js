@@ -47,5 +47,14 @@ export function validateBody(value, emptyMessage, minLength = 1) {
 
 export function submissionError(error, fallback) {
   if (error.status === 0) return "No pudimos conectar con el servidor. Volvé a intentar.";
+  if (error.status === 400 && error.message) return error.message;
   return fallback;
+}
+
+export function validatePassword(value) {
+  if (!value) return "Ingresá tu contraseña.";
+  if (value.length < 8) return "La contraseña debe tener al menos 8 caracteres.";
+  if (value.length > 64) return "La contraseña no puede superar los 64 caracteres.";
+  if (/^\d+$/.test(value)) return "La contraseña no puede ser solo números.";
+  return "";
 }

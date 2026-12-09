@@ -41,7 +41,8 @@ public record UserDTO(
 public sealed record PatchUserDTO(
     string? Name,
     string? Email,
-    string? PlainPassword
+    string? PlainPassword,
+    string? CurrentPassword
     );
 
 public sealed record ChangeUserRoleDTO(
