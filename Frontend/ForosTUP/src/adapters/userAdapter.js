@@ -18,4 +18,5 @@ export const userChangesToApi = (changes) => ({
   name: changes.name?.trim() || null,
   email: changes.email?.trim() || null,
   plainPassword: changes.password || null,
+  currentPassword: changes.currentPassword || null,
 });

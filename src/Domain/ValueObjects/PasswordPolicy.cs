@@ -9,8 +9,8 @@ public static class PasswordPolicy
     {
         if (string.IsNullOrWhiteSpace(plainPassword))
             throw new DomainValidationException("Password cannot be empty.");
-        if (plainPassword.Length < 12)
-            throw new DomainValidationException("The password is too short. It must be at least 12 characters.");
+        if (plainPassword.Length < 8)
+            throw new DomainValidationException("The password is too short. It must be at least 8 characters.");
         if (plainPassword.Length > 64)
             throw new DomainValidationException("The password is too long. It must be at most 64 characters.");
         if (Regex.IsMatch(plainPassword, @"^\d+$"))
